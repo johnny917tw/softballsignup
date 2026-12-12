@@ -27,7 +27,8 @@
 
     body {
       margin: 0;
-      padding: 0 0 96px 0;
+      /* 加大底部留白並納入安全區，避免最下方的出賽名單被固定送出列遮擋 */
+      padding: 0 0 calc(150px + env(safe-area-inset-bottom)) 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -73,10 +74,31 @@
     .meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 12px;
       margin-top: 10px;
       font-size: 13px;
       color: rgba(255, 255, 255, 0.92);
+    }
+    .meta-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-jump-roster {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-jump-roster:active {
+      background: rgba(255, 255, 255, 0.28);
     }
 
     /* Container & Card */
@@ -344,37 +366,56 @@
       padding: 6px 0 2px;
     }
 
-    /* Collapsible Roster */
-    details.roster-details summary {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--primary);
-      cursor: pointer;
-      list-style: none;
+    /* Roster Card (改用按鈕控制展開，避開部分手機 WebView 對 details 標籤的繪製異常) */
+    .roster-card {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+    }
+    .roster-toggle-btn {
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
     }
-    details.roster-details summary::-webkit-details-marker { display: none; }
+    .roster-toggle-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .roster-toggle-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
     .roster-body {
-      margin-top: 10px;
+      margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #DCE3EC;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     .roster-game-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--primary);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .roster-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px 10px;
-      font-size: 12px;
+      gap: 5px 10px;
+      font-size: 12.5px;
       color: #374151;
     }
 
@@ -507,8 +548,11 @@
         <span class="badge" id="hdr-badge">OPEN</span>
       </div>
       <div class="meta-row">
-        <span id="hdr-meet">⏰ 集合 --:--</span>
-        <span id="hdr-venue">🏟️ --</span>
+        <div class="meta-info">
+          <span id="hdr-meet">⏰ 集合 --:--</span>
+          <span id="hdr-venue">🏟️ --</span>
+        </div>
+        <button type="button" class="btn-jump-roster" onclick="jumpToRoster()">📋 目前名單 ↓</button>
       </div>
     </header>
 
@@ -555,15 +599,13 @@
         <div class="friend-list" id="friend-list"></div>
       </section>
 
-      <!-- 目前出賽名單折疊預覽 -->
-      <section class="card">
-        <details class="roster-details">
-          <summary>
-            <span>📋 查看目前出賽名單</span>
-            <span style="font-size:12px; color:#6B7280;">點此展開 ▼</span>
-          </summary>
-          <div class="roster-body" id="roster-preview"></div>
-        </details>
+      <!-- 目前出賽名單（預設展開、防遮擋、免 details WebView 繪製異常） -->
+      <section class="card roster-card" id="roster-section">
+        <button type="button" class="roster-toggle-btn" onclick="toggleRoster()">
+          <span class="roster-toggle-title" id="roster-summary-title">📋 目前出賽名單</span>
+          <span class="roster-toggle-hint" id="roster-toggle-hint">收合 ▲</span>
+        </button>
+        <div class="roster-body" id="roster-preview"></div>
       </section>
     </main>
 
@@ -584,7 +626,7 @@
     // =========================================================================
     const LIFF_ID = '2013150181-D1MUBMSr';
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxThJ0xO7VrRoT2CbITrjWpIQtGrnEn-Bin8IRKpUOceIRvk--o4v-y7kf39preA1xe/exec';
-    
+
     const SESSION_STORAGE_KEY = 'softball_liff_session_v1';
 
     // =========================================================================
@@ -597,6 +639,7 @@
       groupId: '',
       matchDate: '',
       isSupport: false,
+      isRosterOpen: true, // 預設展開出賽名單，避免隊員忽略或以為沒顯示
       session: null,
       user: null,
       myGames: new Set(),
@@ -624,7 +667,6 @@
         const raw = localStorage.getItem(SESSION_STORAGE_KEY);
         if (!raw) return '';
         const obj = JSON.parse(raw);
-        // 提早 1 天視為過期，避免臨界時間失敗
         if (obj && obj.token && obj.exp && Date.now() < obj.exp - 86400000) {
           return obj.token;
         }
@@ -656,9 +698,7 @@
     }
 
     // =========================================================================
-    // 初始化流程：
-    //   1. 若本機有 180 天簽章憑證 -> 第 0 毫秒直連 GAS（免等 liff.init 與 LINE 驗證）
-    //   2. 若無憑證或憑證過期 -> 走 liff.init 取得 accessToken，由 GAS 簽發新 180 天憑證
+    // 初始化流程：180 天本機憑證快速通道 + 標準 LINE 驗證備援
     // =========================================================================
     async function bootstrap() {
       try {
@@ -667,7 +707,6 @@
           return;
         }
 
-        // 先嘗試直接解析參數（支援 liff.state）
         let q = parseQueryParams();
         state.groupId = q.groupId;
         state.matchDate = q.matchDate;
@@ -676,13 +715,11 @@
 
         const cachedToken = loadSavedSessionToken();
 
-        // 【快速通道】已有 180 天簽章憑證且已解析出場次參數 -> 直接連線 GAS
         if (cachedToken && state.groupId && state.matchDate) {
           document.getElementById('loading-text').textContent = '快速載入比賽名單中...';
           document.getElementById('loading-sub').textContent = '已使用本機驗證憑證';
           state.sessionToken = cachedToken;
 
-          // 背景非阻塞初始化 LIFF SDK，供關閉視窗使用
           ensureLiffInit().catch(() => {});
 
           const fastRes = await callGasApi({
@@ -698,7 +735,6 @@
             return;
           }
 
-          // 若後端判定憑證失效或過期，清除並自動退回標準 LINE 驗證
           if (fastRes.needReauth) {
             clearSavedSessionToken();
           } else {
@@ -707,7 +743,6 @@
           }
         }
 
-        // 【標準通道】首次使用或憑證過期 -> 執行 LIFF 驗證並換發 180 天憑證
         document.getElementById('loading-text').textContent = '正在驗證 LINE 身分並載入比賽資訊...';
         document.getElementById('loading-sub').textContent = '驗證完成後 180 天內將自動快速開啟';
 
@@ -718,7 +753,6 @@
           return;
         }
 
-        // liff.init 完成後再次解析參數（確保展開後的參數可讀到）
         if (!state.groupId || !state.matchDate) {
           q = parseQueryParams();
           state.groupId = q.groupId;
@@ -828,6 +862,7 @@
       renderMyGames();
       renderFriends();
       renderRosterPreview();
+      syncRosterVisibility(false);
       updateSummaryLine();
     }
 
@@ -922,7 +957,19 @@
       const container = document.getElementById('roster-preview');
       container.innerHTML = '';
 
-      state.session.gameTimes.forEach((timeStr, idx) => {
+      const times = (state.session && Array.isArray(state.session.gameTimes)) ? state.session.gameTimes : [];
+      if (times.length === 0) {
+        document.getElementById('roster-summary-title').textContent = '📋 目前出賽名單';
+        container.innerHTML = '<div style="font-size:12px; color:#9CA3AF;">尚無場次資料</div>';
+        return;
+      }
+
+      const summaryCounts = times
+        .map((_, idx) => `G${idx + 1}: ${(state.roster[`G${idx + 1}`] || []).length}人`)
+        .join('｜');
+      document.getElementById('roster-summary-title').textContent = `📋 目前出賽名單（${summaryCounts}）`;
+
+      times.forEach((timeStr, idx) => {
         const gKey = `G${idx + 1}`;
         const list = state.roster[gKey] || [];
         const block = document.createElement('div');
@@ -935,6 +982,32 @@
         }
         container.appendChild(block);
       });
+    }
+
+    function syncRosterVisibility(shouldScroll) {
+      const body = document.getElementById('roster-preview');
+      const hint = document.getElementById('roster-toggle-hint');
+      body.classList.toggle('hidden', !state.isRosterOpen);
+      hint.textContent = state.isRosterOpen ? '收合 ▲' : '展開 ▼';
+
+      if (shouldScroll && state.isRosterOpen) {
+        setTimeout(() => {
+          const section = document.getElementById('roster-section');
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 60);
+      }
+    }
+
+    function toggleRoster() {
+      state.isRosterOpen = !state.isRosterOpen;
+      syncRosterVisibility(state.isRosterOpen);
+    }
+
+    function jumpToRoster() {
+      state.isRosterOpen = true;
+      syncRosterVisibility(true);
     }
 
     function updateSummaryLine() {
