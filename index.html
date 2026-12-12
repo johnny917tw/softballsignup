@@ -638,7 +638,7 @@
         }
 
         if (!state.groupId || !state.matchDate) {
-          showError('連結缺少場次參數', '請從 LINE 群組內的比賽卡片按鈕開啟此視窗。');
+          showError('連結缺少場次參數 (v2)', `目前網址：${window.location.href}`);
           return;
         }
 
