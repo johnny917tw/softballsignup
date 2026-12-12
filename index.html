@@ -608,7 +608,27 @@
     // =========================================================================
     async function bootstrap() {
       try {
-        const params = new URLSearchParams(window.location.search);
+        if (!LIFF_ID || LIFF_ID.includes('請填入')) {
+          showError('尚未設定 LIFF ID', '請先在 index.html 填入正確的 LIFF_ID 與 GAS_API_URL。');
+          return;
+        }
+
+        // 1. 必須先執行 liff.init()，LINE 才會把 liff.state 還原成 groupId 與 date 參數
+        await liff.init({ liffId: LIFF_ID });
+
+        if (!liff.isLoggedIn()) {
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+
+        // 2. 讀取網址參數（同時相容 liff.state 未自動展開的備援情況）
+        let params = new URLSearchParams(window.location.search);
+        if (!params.get('groupId') && params.get('liff.state')) {
+          const stateStr = params.get('liff.state');
+          const queryPart = stateStr.includes('?') ? stateStr.split('?')[1] : stateStr.replace(/^\?/, '');
+          params = new URLSearchParams(queryPart);
+        }
+
         state.groupId = (params.get('groupId') || '').trim();
         state.matchDate = (params.get('date') || '').trim();
         state.isSupport = params.get('support') === '1';
@@ -622,19 +642,7 @@
           return;
         }
 
-        if (!LIFF_ID || LIFF_ID.includes('請填入')) {
-          showError('尚未設定 LIFF ID', '請先在 index.html 填入正確的 LIFF_ID 與 GAS_API_URL。');
-          return;
-        }
-
-        await liff.init({ liffId: LIFF_ID });
-
-        if (!liff.isLoggedIn()) {
-          liff.login({ redirectUri: window.location.href });
-          return;
-        }
-
-        // 僅傳送 accessToken，絕不傳送明文 userId，由 GAS 向 LINE 官方驗證身分
+        // 3. 取得 accessToken 交由 GAS 後端向 LINE 官方驗證身分
         state.accessToken = liff.getAccessToken();
         if (!state.accessToken) {
           showError('無法取得 LINE 驗證憑證', '請關閉視窗後重新點擊卡片按鈕。');
