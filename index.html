@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>⚾ 壘球隊比賽報名</title>
+  <!-- LINE Official LIFF SDK (免編譯直接引入) -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --primary: #1B365D;
+      --primary-light: #EAF0F8;
+      --accent: #1DB446;
+      --accent-dark: #159437;
+      --accent-bg: #E8F8ED;
+      --danger: #D9534F;
+      --danger-bg: #FDEDED;
+      --support: #D9534F;
+      --support-accent: #E67E22;
+      --bg: #F3F5F8;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 96px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    body.support-mode {
+      --primary: #C0392B;
+      --primary-light: #FDEDEC;
+      --accent: #E67E22;
+      --accent-dark: #CA6F1E;
+      --accent-bg: #FEF5E7;
+    }
+
+    /* Header */
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 16px 22px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFE082;
+      white-space: nowrap;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Container & Card */
+    .container {
+      max-width: 520px;
+      margin: -10px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* User bar */
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .user-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .user-tag.unbound {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    /* Bind Box (for unbound members) */
+    .bind-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .bind-inputs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .bind-inputs input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Game Toggle Buttons */
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-outline {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-outline:active { transform: scale(0.98); }
+    .btn-outline.all-btn {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-bg);
+    }
+    .btn-outline.clear-btn {
+      border-color: #F5C2C0;
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .game-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .game-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .game-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .game-item.selected .check-circle {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .game-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .game-count {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+    .game-count.ok {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .game-count.short {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    /* Friends Section */
+    .friend-add-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: #FAFAFA;
+      color: var(--text);
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .btn-add {
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .btn-add:active { opacity: 0.85; }
+
+    .friend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .friend-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+    }
+    .friend-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .friend-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn-remove {
+      border: none;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .friend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pill.selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .empty-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+
+    /* Collapsible Roster */
+    details.roster-details summary {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.roster-details summary::-webkit-details-marker { display: none; }
+    .roster-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .roster-game-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 12px;
+      color: #374151;
+    }
+
+    /* Bottom Sticky Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .summary-line {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(29, 180, 70, 0.25);
+    }
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Overlay States (Loading / Error / Success) */
+    .state-screen {
+      max-width: 440px;
+      margin: 48px auto;
+      padding: 28px 20px;
+      background: #fff;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3.5px solid #E5E7EB;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1F2937;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- 1. 載入中畫面 -->
+  <div id="view-loading" class="state-screen">
+    <div class="spinner"></div>
+    <div id="loading-text" style="font-weight:600; font-size:15px;">正在驗證 LINE 身分並載入比賽資訊...</div>
+    <div style="font-size:12px; color:#6B7280; margin-top:6px;">首次開啟約需 1~2 秒</div>
+  </div>
+
+  <!-- 2. 錯誤 / 報名已關閉畫面 -->
+  <div id="view-error" class="state-screen hidden">
+    <div style="font-size:38px; margin-bottom:8px;">🔒</div>
+    <div id="error-title" style="font-size:17px; font-weight:700; margin-bottom:6px;">無法載入比賽資訊</div>
+    <div id="error-msg" style="font-size:13px; color:#6B7280; margin-bottom:18px;"></div>
+    <button class="btn-outline" style="width:100%; padding:11px;" onclick="closeLiffWindow()">關閉視窗</button>
+  </div>
+
+  <!-- 3. 送出成功畫面 -->
+  <div id="view-success" class="state-screen hidden">
+    <div style="font-size:44px; margin-bottom:8px;">✅</div>
+    <div style="font-size:18px; font-weight:700; color:#166534; margin-bottom:6px;">報名資料已更新！</div>
+    <div id="success-detail" style="font-size:14px; color:#374151; margin-bottom:18px; white-space:pre-line;"></div>
+    <button class="btn-submit" onclick="closeLiffWindow()">完成並關閉視窗</button>
+  </div>
+
+  <!-- 4. 主操作畫面 -->
+  <div id="view-main" class="hidden">
+    <header class="header">
+      <div class="header-top">
+        <h1 class="header-title" id="hdr-title">⚾ 比賽報名</h1>
+        <span class="badge" id="hdr-badge">OPEN</span>
+      </div>
+      <div class="meta-row">
+        <span id="hdr-meet">⏰ 集合 --:--</span>
+        <span id="hdr-venue">🏟️ --</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 身分與綁定狀態 -->
+      <section class="card">
+        <div class="user-bar">
+          <div class="user-name" id="user-display">👤 載入中...</div>
+          <span class="user-tag" id="user-bind-tag">已綁定</span>
+        </div>
+        <!-- 未綁定隊員可直接在視窗內完成首次綁定 -->
+        <div id="bind-box" class="bind-box hidden">
+          <div>⚠️ 您尚未綁定真實姓名與背號，建議先完成綁定再報名（綁定後即鎖定）：</div>
+          <div class="bind-inputs">
+            <input type="text" id="bind-name" placeholder="真實姓名（必填）" maxlength="15" />
+            <input type="text" id="bind-jersey" placeholder="背號（選填）" maxlength="5" style="max-width:105px;" />
+            <button type="button" class="btn-add" id="btn-bind" onclick="handleBind()">綁定</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 本人場次選擇 -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">⚾ 本人出賽場次</h2>
+          <span class="section-sub">點選切換，按底部按鈕送出</span>
+        </div>
+        <div class="quick-actions" id="quick-actions">
+          <button type="button" class="btn-outline all-btn" onclick="selectAllMyGames()">✅ 勾選全場</button>
+          <button type="button" class="btn-outline clear-btn" onclick="clearAllMyGames()">🗑️ 全部取消</button>
+        </div>
+        <div class="game-list" id="my-game-list"></div>
+      </section>
+
+      <!-- 代友報名 -->
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title">👥 代友報名（選填）</h2>
+          <span class="section-sub">可同時新增多位朋友</span>
+        </div>
+        <div class="friend-add-row">
+          <input type="text" id="friend-name-input" placeholder="輸入朋友名字（例如：阿傑）" maxlength="15" />
+          <button type="button" class="btn-add" onclick="addFriend()">＋ 新增</button>
+        </div>
+        <div class="friend-list" id="friend-list"></div>
+      </section>
+
+      <!-- 目前出賽名單折疊預覽 -->
+      <section class="card">
+        <details class="roster-details">
+          <summary>
+            <span>📋 查看目前出賽名單</span>
+            <span style="font-size:12px; color:#6B7280;">點此展開 ▼</span>
+          </summary>
+          <div class="roster-body" id="roster-preview"></div>
+        </details>
+      </section>
+    </main>
+
+    <!-- 底部固定送出列 -->
+    <div class="bottom-bar">
+      <div class="bottom-inner">
+        <div class="summary-line" id="submit-summary">請勾選場次後按下確認送出</div>
+        <button type="button" class="btn-submit" id="btn-submit" onclick="handleSubmit()">
+          <span id="btn-submit-text">確認送出報名</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 請替換以下兩個設定值
+    // =========================================================================
+    const LIFF_ID = 2013150181-D1MUBMSr;
+    const GAS_API_URL = https://script.google.com/macros/s/AKfycbxThJ0xO7VrRoT2CbITrjWpIQtGrnEn-Bin8IRKpUOceIRvk--o4v-y7kf39preA1xe/exec;
+
+    // =========================================================================
+    // 狀態管理
+    // =========================================================================
+    const state = {
+      accessToken: '',
+      groupId: '',
+      matchDate: '',
+      isSupport: false,
+      session: null,      // { matchDate, meetTime, venue, gameTimes, minPlayers, isOpen }
+      user: null,         // { displayName, realName, jerseyNum, isBound }
+      myGames: new Set(), // Set<'G1' | 'G2' ...>
+      friends: [],        // Array<{ name: string, games: Set<string> }>
+      roster: {}          // { G1: [...], G2: [...] }
+    };
+
+    // =========================================================================
+    // 初始化流程：LIFF 登入 -> 取得 accessToken -> 呼叫 GAS init API
+    // =========================================================================
+    async function bootstrap() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        state.groupId = (params.get('groupId') || '').trim();
+        state.matchDate = (params.get('date') || '').trim();
+        state.isSupport = params.get('support') === '1';
+
+        if (state.isSupport) {
+          document.body.classList.add('support-mode');
+        }
+
+        if (!state.groupId || !state.matchDate) {
+          showError('連結缺少場次參數', '請從 LINE 群組內的比賽卡片按鈕開啟此視窗。');
+          return;
+        }
+
+        if (!LIFF_ID || LIFF_ID.includes('請填入')) {
+          showError('尚未設定 LIFF ID', '請先在 index.html 填入正確的 LIFF_ID 與 GAS_API_URL。');
+          return;
+        }
+
+        await liff.init({ liffId: LIFF_ID });
+
+        if (!liff.isLoggedIn()) {
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+
+        // 僅傳送 accessToken，絕不傳送明文 userId，由 GAS 向 LINE 官方驗證身分
+        state.accessToken = liff.getAccessToken();
+        if (!state.accessToken) {
+          showError('無法取得 LINE 驗證憑證', '請關閉視窗後重新點擊卡片按鈕。');
+          return;
+        }
+
+        const res = await callGasApi({
+          liffAction: 'init',
+          accessToken: state.accessToken,
+          groupId: state.groupId,
+          matchDate: state.matchDate,
+          isSupport: state.isSupport
+        });
+
+        if (!res.ok) {
+          showError('無法開啟報名', res.error || '此場比賽可能已關閉或尚未開放。');
+          return;
+        }
+
+        state.session = res.session;
+        state.user = res.user;
+        state.myGames = new Set(res.myGames || []);
+        state.friends = (res.myFriends || []).map((f) => ({
+          name: f.name,
+          games: new Set(f.games || [])
+        }));
+        state.roster = res.roster || {};
+
+        renderAll();
+        showView('view-main');
+      } catch (err) {
+        console.error(err);
+        showError('連線發生錯誤', err.message || '請稍後再試或檢查網路狀態。');
+      }
+    }
+
+    // =========================================================================
+    // 呼叫 GAS API（使用 text/plain 避開 GAS CORS Preflight 限制）
+    // =========================================================================
+    async function callGasApi(payload) {
+      const resp = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('伺服器回應格式異常，請確認 GAS 部署網址與權限設為「所有人」。');
+      }
+    }
+
+    // =========================================================================
+    // 畫面渲染
+    // =========================================================================
+    function renderAll() {
+      const s = state.session;
+      const u = state.user;
+
+      document.getElementById('hdr-title').textContent = state.isSupport
+        ? `🆘 友隊支援 — ${s.matchDate}`
+        : `⚾ ${s.matchDate} 比賽報名`;
+      document.getElementById('hdr-badge').textContent = state.isSupport ? '支援中' : 'OPEN';
+      document.getElementById('hdr-meet').textContent = `⏰ 集合 ${s.meetTime || '--:--'}`;
+      document.getElementById('hdr-venue').textContent = `🏟️ ${s.venue || '球場未定'}`;
+
+      document.getElementById('user-display').textContent = `👤 ${u.displayName || '未綁定隊員'}`;
+      const bindTag = document.getElementById('user-bind-tag');
+      const bindBox = document.getElementById('bind-box');
+      if (u.isBound) {
+        bindTag.textContent = '已綁定';
+        bindTag.classList.remove('unbound');
+        bindBox.classList.add('hidden');
+      } else {
+        bindTag.textContent = '尚未綁定';
+        bindTag.classList.add('unbound');
+        bindBox.classList.remove('hidden');
+      }
+
+      if (s.gameTimes.length <= 1) {
+        document.getElementById('quick-actions').classList.add('hidden');
+      } else {
+        document.getElementById('quick-actions').classList.remove('hidden');
+      }
+
+      renderMyGames();
+      renderFriends();
+      renderRosterPreview();
+      updateSummaryLine();
+    }
+
+    function renderMyGames() {
+      const container = document.getElementById('my-game-list');
+      const minP = state.session.minPlayers || 10;
+      container.innerHTML = '';
+
+      state.session.gameTimes.forEach((timeStr, idx) => {
+        const gKey = `G${idx + 1}`;
+        const isSelected = state.myGames.has(gKey);
+        const list = state.roster[gKey] || [];
+        const diff = minP - list.length;
+
+        const item = document.createElement('div');
+        item.className = `game-item${isSelected ? ' selected' : ''}`;
+        item.onclick = () => {
+          if (state.myGames.has(gKey)) state.myGames.delete(gKey);
+          else state.myGames.add(gKey);
+          renderMyGames();
+          updateSummaryLine();
+        };
+
+        const countClass = diff > 0 ? 'short' : 'ok';
+        const countLabel = diff > 0 ? `${list.length}/${minP}人 (缺${diff})` : `${list.length}人 ✅達標`;
+
+        item.innerHTML = `
+          <div class="game-left">
+            <div class="check-circle">${isSelected ? '✓' : ''}</div>
+            <div class="game-label">${gKey}　${escapeHtml(timeStr)}</div>
+          </div>
+          <span class="game-count ${countClass}">${countLabel}</span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function renderFriends() {
+      const container = document.getElementById('friend-list');
+      container.innerHTML = '';
+
+      if (state.friends.length === 0) {
+        container.innerHTML = '<div class="empty-hint">目前尚未新增代友名單</div>';
+        return;
+      }
+
+      state.friends.forEach((friend, fIdx) => {
+        const card = document.createElement('div');
+        card.className = 'friend-card';
+
+        const top = document.createElement('div');
+        top.className = 'friend-top';
+        top.innerHTML = `<span class="friend-name">👤 ${escapeHtml(friend.name)}</span>`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-remove';
+        delBtn.textContent = '✕ 移除';
+        delBtn.onclick = () => {
+          state.friends.splice(fIdx, 1);
+          renderFriends();
+          updateSummaryLine();
+        };
+        top.appendChild(delBtn);
+
+        const pills = document.createElement('div');
+        pills.className = 'friend-pills';
+
+        state.session.gameTimes.forEach((timeStr, idx) => {
+          const gKey = `G${idx + 1}`;
+          const active = friend.games.has(gKey);
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `pill${active ? ' selected' : ''}`;
+          pill.textContent = `${gKey} (${timeStr})`;
+          pill.onclick = () => {
+            if (friend.games.has(gKey)) friend.games.delete(gKey);
+            else friend.games.add(gKey);
+            renderFriends();
+            updateSummaryLine();
+          };
+          pills.appendChild(pill);
+        });
+
+        card.appendChild(top);
+        card.appendChild(pills);
+        container.appendChild(card);
+      });
+    }
+
+    function renderRosterPreview() {
+      const container = document.getElementById('roster-preview');
+      container.innerHTML = '';
+
+      state.session.gameTimes.forEach((timeStr, idx) => {
+        const gKey = `G${idx + 1}`;
+        const list = state.roster[gKey] || [];
+        const block = document.createElement('div');
+        const title = `<div class="roster-game-title">🔹 ${gKey}：${escapeHtml(timeStr)}（${list.length}人）</div>`;
+        if (list.length === 0) {
+          block.innerHTML = title + '<div style="font-size:12px; color:#9CA3AF;">尚無人報名</div>';
+        } else {
+          const items = list.map((name, i) => `<div>${i + 1}. ${escapeHtml(name)}</div>`).join('');
+          block.innerHTML = title + `<div class="roster-grid">${items}</div>`;
+        }
+        container.appendChild(block);
+      });
+    }
+
+    function updateSummaryLine() {
+      const mySorted = getSortedGames(state.myGames);
+      const myText = mySorted.length > 0 ? `本人：${mySorted.join(', ')}` : '本人：不參加';
+      const activeFriends = state.friends.filter((f) => f.games.size > 0);
+      const friendText = activeFriends.length > 0 ? `｜代友：${activeFriends.length} 位` : '';
+      document.getElementById('submit-summary').textContent = `${myText}${friendText}`;
+    }
+
+    // =========================================================================
+    // 互動操作
+    // =========================================================================
+    function selectAllMyGames() {
+      state.session.gameTimes.forEach((_, idx) => state.myGames.add(`G${idx + 1}`));
+      renderMyGames();
+      updateSummaryLine();
+    }
+
+    function clearAllMyGames() {
+      state.myGames.clear();
+      renderMyGames();
+      updateSummaryLine();
+    }
+
+    function addFriend() {
+      const input = document.getElementById('friend-name-input');
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast('請輸入朋友名字');
+        return;
+      }
+      if (/\s/.test(raw) || /[？?！!，,。.|]/.test(raw)) {
+        showToast('名字請勿包含空白或標點符號');
+        return;
+      }
+      if (state.friends.some((f) => f.name === raw)) {
+        showToast('此朋友已在清單中');
+        return;
+      }
+
+      // 預設幫新朋友勾選全場，方便再單獨取消不需要的場次
+      const defaultGames = new Set();
+      state.session.gameTimes.forEach((_, idx) => defaultGames.add(`G${idx + 1}`));
+      state.friends.push({ name: raw, games: defaultGames });
+      input.value = '';
+      renderFriends();
+      updateSummaryLine();
+    }
+
+    // 支援按 Enter 新增朋友
+    document.getElementById('friend-name-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addFriend();
+      }
+    });
+
+    async function handleBind() {
+      const nameVal = document.getElementById('bind-name').value.trim();
+      const jerseyVal = document.getElementById('bind-jersey').value.trim().replace('#', '');
+      if (!nameVal) {
+        showToast('請填寫真實姓名');
+        return;
+      }
+      const btn = document.getElementById('btn-bind');
+      btn.disabled = true;
+      btn.textContent = '處理中...';
+
+      try {
+        const res = await callGasApi({
+          liffAction: 'bind',
+          accessToken: state.accessToken,
+          groupId: state.groupId,
+          realName: nameVal,
+          jerseyNum: jerseyVal
+        });
+        if (!res.ok) {
+          showToast(res.error || '綁定失敗');
+          return;
+        }
+        state.user.realName = nameVal;
+        state.user.jerseyNum = jerseyVal;
+        state.user.displayName = res.displayName || (jerseyVal ? `#${jerseyVal} ${nameVal}` : nameVal);
+        state.user.isBound = true;
+        renderAll();
+        showToast('✅ 綁定成功！');
+      } catch (err) {
+        showToast('綁定連線失敗，請稍後再試');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '綁定';
+      }
+    }
+
+    async function handleSubmit() {
+      const btn = document.getElementById('btn-submit');
+      const btnText = document.getElementById('btn-submit-text');
+      btn.disabled = true;
+      btn.innerHTML = '<div class="btn-spinner"></div><span>正在儲存報名資料...</span>';
+
+      try {
+        const payload = {
+          liffAction: 'submit',
+          accessToken: state.accessToken,
+          groupId: state.groupId,
+          matchDate: state.matchDate,
+          isSupport: state.isSupport,
+          selectedGames: getSortedGames(state.myGames),
+          friends: state.friends
+            .filter((f) => f.games.size > 0)
+            .map((f) => ({ name: f.name, games: getSortedGames(f.games) }))
+        };
+
+        const res = await callGasApi(payload);
+        if (!res.ok) {
+          showToast(res.error || '送出失敗，請重試');
+          btn.disabled = false;
+          btn.innerHTML = '<span id="btn-submit-text">確認送出報名</span>';
+          return;
+        }
+
+        const countsLines = state.session.gameTimes.map((_, idx) => {
+          const gKey = `G${idx + 1}`;
+          const cnt = (res.counts && res.counts[gKey] !== undefined) ? res.counts[gKey] : '--';
+          return `🔹 ${gKey}：目前 ${cnt} 人`;
+        }).join('\n');
+
+        document.getElementById('success-detail').textContent =
+          `${res.message || '已同步至球隊試算表'}\n\n${countsLines}`;
+        showView('view-success');
+
+        // 1.8 秒後自動關閉 LIFF 視窗回到群組
+        setTimeout(() => {
+          if (typeof liff !== 'undefined' && liff.isInClient()) {
+            liff.closeWindow();
+          }
+        }, 1800);
+      } catch (err) {
+        console.error(err);
+        showToast('送出失敗：網路連線異常');
+        btn.disabled = false;
+        btn.innerHTML = '<span id="btn-submit-text">確認送出報名</span>';
+      }
+    }
+
+    // =========================================================================
+    // 工具函式
+    // =========================================================================
+    function getSortedGames(setObj) {
+      return Array.from(setObj).sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
+    }
+
+    function showView(id) {
+      ['view-loading', 'view-error', 'view-success', 'view-main'].forEach((v) => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function showError(title, msg) {
+      document.getElementById('error-title').textContent = title;
+      document.getElementById('error-msg').textContent = msg;
+      showView('view-error');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function closeLiffWindow() {
+      if (typeof liff !== 'undefined' && liff.isInClient()) {
+        liff.closeWindow();
+      } else {
+        window.close();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
