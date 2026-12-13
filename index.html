@@ -15,6 +15,9 @@
       --accent-bg: #E8F8ED;
       --danger: #D9534F;
       --danger-bg: #FDEDED;
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #92400E;
       --bg: #F3F5F8;
       --card: #FFFFFF;
       --text: #1F2937;
@@ -27,8 +30,7 @@
 
     body {
       margin: 0;
-      /* 加大底部留白並納入安全區，避免最下方的出賽名單被固定送出列遮擋 */
-      padding: 0 0 calc(150px + env(safe-area-inset-bottom)) 0;
+      padding: 0 0 calc(105px + env(safe-area-inset-bottom)) 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -97,9 +99,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .btn-jump-roster:active {
-      background: rgba(255, 255, 255, 0.28);
-    }
+    .btn-jump-roster:active { background: rgba(255, 255, 255, 0.28); }
 
     /* Container & Card */
     .container {
@@ -124,6 +124,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 8px;
     }
     .section-title {
       font-size: 15px;
@@ -136,7 +137,7 @@
       color: var(--muted);
     }
 
-    /* User bar */
+    /* User bar & Bind Box */
     .user-bar {
       display: flex;
       justify-content: space-between;
@@ -147,6 +148,11 @@
       font-size: 15px;
       font-weight: 700;
     }
+    .user-tags {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
     .user-tag {
       font-size: 11px;
       padding: 2px 8px;
@@ -156,18 +162,22 @@
       font-weight: 600;
     }
     .user-tag.unbound {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+    .user-tag.admin {
       background: #FEF3C7;
       color: #92400E;
     }
 
-    /* Bind Box (for unbound members) */
     .bind-box {
       margin-top: 10px;
       padding: 10px 12px;
-      background: #FFFBEB;
-      border: 1px solid #FDE68A;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
       border-radius: 10px;
       font-size: 13px;
+      color: var(--warn-text);
     }
     .bind-inputs {
       display: flex;
@@ -179,46 +189,72 @@
       min-width: 0;
     }
 
-    /* Game Toggle Buttons */
-    .quick-actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .btn-outline {
-      flex: 1;
-      padding: 8px 10px;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--text);
+    /* Tier 1: Hero +1 Button & Inline Single Games */
+    .hero-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(29, 180, 70, 0.22);
+      transition: transform 0.12s, opacity 0.12s;
     }
-    .btn-outline:active { transform: scale(0.98); }
-    .btn-outline.all-btn {
-      border-color: var(--accent);
-      color: var(--accent-dark);
-      background: var(--accent-bg);
-    }
-    .btn-outline.clear-btn {
-      border-color: #F5C2C0;
-      color: var(--danger);
-      background: var(--danger-bg);
+    .hero-btn:active { transform: scale(0.985); }
+    .hero-btn.locked {
+      background: #9CA3AF;
+      box-shadow: none;
     }
 
-    .game-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .game-item {
+    .joined-banner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      border: 1.5px solid var(--accent);
+      gap: 8px;
+    }
+    .joined-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+    .btn-cancel-all {
+      border: 1px solid #F5C2C0;
+      background: #fff;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-cancel-all:active { background: var(--danger-bg); }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .game-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+    .game-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 11px 12px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: #fff;
@@ -226,55 +262,52 @@
       transition: all 0.15s;
       user-select: none;
     }
-    .game-item.selected {
+    .game-tile:active { transform: scale(0.98); }
+    .game-tile.selected {
       border-color: var(--accent);
       background: var(--accent-bg);
     }
-    .game-left {
+    .game-tile-top {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+    }
+    .game-tile-title {
+      font-size: 14px;
+      font-weight: 700;
     }
     .check-circle {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       border: 2px solid #CBD5E1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #fff;
       background: #fff;
       flex-shrink: 0;
     }
-    .game-item.selected .check-circle {
+    .game-tile.selected .check-circle {
       border-color: var(--accent);
       background: var(--accent);
     }
-    .game-label {
-      font-size: 15px;
-      font-weight: 700;
-    }
     .game-count {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #F1F5F9;
       color: var(--muted);
+      align-self: flex-start;
     }
-    .game-count.ok {
-      background: #DCFCE7;
-      color: #166534;
-    }
-    .game-count.short {
-      background: #FEE2E2;
-      color: #991B1B;
-    }
+    .game-count.ok { background: #DCFCE7; color: #166534; }
+    .game-count.short { background: #FEE2E2; color: #991B1B; }
 
-    /* Friends Section */
+    /* Tier 2: Friends Section */
     .friend-add-row {
       display: flex;
       gap: 8px;
@@ -299,12 +332,35 @@
       border-radius: 10px;
       background: var(--primary);
       color: #fff;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
     }
     .btn-add:active { opacity: 0.85; }
+
+    .recent-friends {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .recent-label {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .recent-chip {
+      border: 1px dashed #94A3B8;
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .recent-chip:active { background: var(--primary-light); }
 
     .friend-list {
       display: flex;
@@ -344,7 +400,7 @@
       gap: 6px;
     }
     .pill {
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 12px;
       font-weight: 600;
       border-radius: 999px;
@@ -363,10 +419,97 @@
       font-size: 12px;
       color: var(--muted);
       text-align: center;
-      padding: 6px 0 2px;
+      padding: 4px 0 2px;
     }
 
-    /* Roster Card (改用按鈕控制展開，避開部分手機 WebView 對 details 標籤的繪製異常) */
+    /* Admin Proxy Card */
+    .admin-card {
+      border: 1.5px solid #FCD34D;
+      background: #FFFDF7;
+    }
+    .admin-filter-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .filter-tab {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .admin-member-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .admin-row.has-games {
+      border-color: #BBF7D0;
+      background: #F6FEF9;
+    }
+    .admin-member-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .admin-btn-group {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mini-btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    .mini-btn.all-active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .mini-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    /* Tier 3: Roster Card */
     .roster-card {
       background: #F8FAFC;
       border: 1.5px solid #CBD5E1;
@@ -419,51 +562,72 @@
       color: #374151;
     }
 
-    /* Bottom Sticky Bar */
-    .bottom-bar {
+    /* Bottom Fixed Status Bar (Mode A: Instant Sync) */
+    .status-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       z-index: 20;
     }
-    .bottom-inner {
+    .status-inner {
       max-width: 520px;
       margin: 0 auto;
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .summary-line {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-    }
-    .btn-submit {
-      width: 100%;
-      padding: 13px;
-      border: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
       border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
+      background: #F1F5F9;
+      transition: background 0.2s;
+    }
+    .status-inner.saving {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+    .status-inner.saved {
+      background: #ECFDF5;
+      color: #166534;
+    }
+    .status-inner.error {
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+    .status-inner.unbound {
+      background: #FFFBEB;
+      color: #92400E;
+    }
+    .status-left {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 12px rgba(29, 180, 70, 0.25);
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 0;
     }
-    .btn-submit:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      box-shadow: none;
+    .status-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
+    .btn-status-action {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-status-action.retry { background: var(--danger); }
 
     /* Overlay States */
     .state-screen {
@@ -475,6 +639,16 @@
       text-align: center;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     }
+    .btn-outline {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
     .spinner {
       width: 34px;
       height: 34px;
@@ -484,13 +658,14 @@
       animation: spin 0.8s linear infinite;
       margin: 0 auto 14px;
     }
-    .btn-spinner {
-      width: 18px;
-      height: 18px;
-      border: 2.5px solid rgba(255, 255, 255, 0.4);
-      border-top-color: #fff;
+    .mini-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(29, 78, 216, 0.25);
+      border-top-color: #1D4ED8;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -529,18 +704,10 @@
     <div style="font-size:38px; margin-bottom:8px;">🔒</div>
     <div id="error-title" style="font-size:17px; font-weight:700; margin-bottom:6px;">無法載入比賽資訊</div>
     <div id="error-msg" style="font-size:13px; color:#6B7280; margin-bottom:18px; word-break:break-all;"></div>
-    <button class="btn-outline" style="width:100%; padding:11px;" onclick="closeLiffWindow()">關閉視窗</button>
+    <button class="btn-outline" style="width:100%;" onclick="closeLiffWindow()">關閉視窗</button>
   </div>
 
-  <!-- 3. 送出成功畫面 -->
-  <div id="view-success" class="state-screen hidden">
-    <div style="font-size:44px; margin-bottom:8px;">✅</div>
-    <div style="font-size:18px; font-weight:700; color:#166534; margin-bottom:6px;">報名資料已更新！</div>
-    <div id="success-detail" style="font-size:14px; color:#374151; margin-bottom:18px; white-space:pre-line;"></div>
-    <button class="btn-submit" onclick="closeLiffWindow()">完成並關閉視窗</button>
-  </div>
-
-  <!-- 4. 主操作畫面 -->
+  <!-- 3. 主操作畫面（三層全外露 ＋ 即時同步） -->
   <div id="view-main" class="hidden">
     <header class="header">
       <div class="header-top">
@@ -558,13 +725,16 @@
 
     <main class="container">
       <!-- 身分與綁定狀態 -->
-      <section class="card">
+      <section class="card" id="user-card">
         <div class="user-bar">
           <div class="user-name" id="user-display">👤 載入中...</div>
-          <span class="user-tag" id="user-bind-tag">已綁定</span>
+          <div class="user-tags">
+            <span class="user-tag admin hidden" id="user-admin-tag">👑 管理員</span>
+            <span class="user-tag" id="user-bind-tag">已綁定</span>
+          </div>
         </div>
         <div id="bind-box" class="bind-box hidden">
-          <div>⚠️ 您尚未綁定真實姓名與背號，建議先完成綁定再報名（綁定後即鎖定）：</div>
+          <div>🔒 <strong>需先完成姓名與背號綁定，才可點擊報名</strong>（綁定後即鎖定）：</div>
           <div class="bind-inputs">
             <input type="text" id="bind-name" placeholder="真實姓名（必填）" maxlength="15" />
             <input type="text" id="bind-jersey" placeholder="背號（選填）" maxlength="5" style="max-width:105px;" />
@@ -573,33 +743,46 @@
         </div>
       </section>
 
-      <!-- 本人場次選擇 -->
+      <!-- 第一區：本人出賽（全場一鍵主鈕 ＋ 單場並列按鈕） -->
       <section class="card">
         <div class="section-header">
-          <h2 class="section-title">⚾ 本人出賽場次</h2>
-          <span class="section-sub">點選切換，按底部按鈕送出</span>
+          <h2 class="section-title">⚾ 本人出賽</h2>
+          <span class="section-sub">點選即自動儲存</span>
         </div>
-        <div class="quick-actions" id="quick-actions">
-          <button type="button" class="btn-outline all-btn" onclick="selectAllMyGames()">✅ 勾選全場</button>
-          <button type="button" class="btn-outline clear-btn" onclick="clearAllMyGames()">🗑️ 全部取消</button>
-        </div>
-        <div class="game-list" id="my-game-list"></div>
+        <div id="hero-action-slot"></div>
+        <div class="game-grid" id="my-game-grid"></div>
       </section>
 
-      <!-- 代友報名 -->
+      <!-- 第二區：代友報名（常駐外露 ＋ 常用代友快選） -->
       <section class="card">
         <div class="section-header">
-          <h2 class="section-title">👥 代友報名（選填）</h2>
-          <span class="section-sub">可同時新增多位朋友</span>
+          <h2 class="section-title">👥 代友報名</h2>
+          <span class="section-sub">新增或切換皆自動儲存</span>
         </div>
         <div class="friend-add-row">
-          <input type="text" id="friend-name-input" placeholder="輸入朋友名字（例如：阿傑）" maxlength="15" />
-          <button type="button" class="btn-add" onclick="addFriend()">＋ 新增</button>
+          <input type="text" id="friend-name-input" placeholder="輸入朋友名字（例：阿傑）" maxlength="15" />
+          <button type="button" class="btn-add" onclick="addFriend()">＋ 全場</button>
         </div>
+        <div class="recent-friends hidden" id="recent-friends-box"></div>
         <div class="friend-list" id="friend-list"></div>
       </section>
 
-      <!-- 目前出賽名單（預設展開、防遮擋、免 details WebView 繪製異常） -->
+      <!-- 管理員專屬區塊：幫已綁定隊友代報名／代取消 -->
+      <section class="card admin-card hidden" id="admin-section">
+        <div class="section-header">
+          <h2 class="section-title">👑 管理員代報（已綁定隊友）</h2>
+          <span class="section-sub">寫入隊友真實身分</span>
+        </div>
+        <input type="text" id="admin-search-input" placeholder="搜尋姓名或背號（例：18 或 小明）" oninput="renderAdminMembers()" />
+        <div class="admin-filter-row">
+          <button type="button" class="filter-tab active" data-filter="all" onclick="setAdminFilter('all')">全部</button>
+          <button type="button" class="filter-tab" data-filter="joined" onclick="setAdminFilter('joined')">已報名</button>
+          <button type="button" class="filter-tab" data-filter="unjoined" onclick="setAdminFilter('unjoined')">未報名</button>
+        </div>
+        <div class="admin-member-list" id="admin-member-list"></div>
+      </section>
+
+      <!-- 第三區：目前出賽名單（預設展開） -->
       <section class="card roster-card" id="roster-section">
         <button type="button" class="roster-toggle-btn" onclick="toggleRoster()">
           <span class="roster-toggle-title" id="roster-summary-title">📋 目前出賽名單</span>
@@ -609,13 +792,14 @@
       </section>
     </main>
 
-    <!-- 底部固定送出列 -->
-    <div class="bottom-bar">
-      <div class="bottom-inner">
-        <div class="summary-line" id="submit-summary">請勾選場次後按下確認送出</div>
-        <button type="button" class="btn-submit" id="btn-submit" onclick="handleSubmit()">
-          <span id="btn-submit-text">確認送出報名</span>
-        </button>
+    <!-- 底部固定狀態燈條（模式 A：全即時同步） -->
+    <div class="status-bar">
+      <div class="status-inner" id="status-inner">
+        <div class="status-left">
+          <div class="mini-spinner hidden" id="status-spinner"></div>
+          <span class="status-text" id="status-text">點選上方按鈕即時儲存</span>
+        </div>
+        <button type="button" class="btn-status-action" id="status-action-btn" onclick="handleStatusAction()">關閉視窗</button>
       </div>
     </div>
   </div>
@@ -628,6 +812,8 @@
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxThJ0xO7VrRoT2CbITrjWpIQtGrnEn-Bin8IRKpUOceIRvk--o4v-y7kf39preA1xe/exec';
 
     const SESSION_STORAGE_KEY = 'softball_liff_session_v1';
+    const RECENT_FRIENDS_KEY = 'softball_liff_recent_friends_v1';
+    const SYNC_DEBOUNCE_MS = 650;
 
     // =========================================================================
     // 狀態管理
@@ -639,15 +825,25 @@
       groupId: '',
       matchDate: '',
       isSupport: false,
-      isRosterOpen: true, // 預設展開出賽名單，避免隊員忽略或以為沒顯示
+      isRosterOpen: true,
       session: null,
-      user: null,
+      user: null,          // { displayName, realName, jerseyNum, isBound, isAdmin }
       myGames: new Set(),
-      friends: [],
-      roster: {}
+      friends: [],         // Array<{ name: string, games: Set<string> }>
+      roster: {},          // { G1: [...], G2: [...] }
+      adminMembers: [],    // Array<{ userId, displayName, realName, jerseyNum, games: string[] }>
+      adminFilter: 'all',
+      adminBusyIds: new Set(),
+      // 即時同步排程控制
+      syncTimer: null,
+      isSyncing: false,
+      hasQueuedSync: false,
+      syncStatus: 'idle'   // 'idle' | 'saving' | 'saved' | 'error'
     };
 
-    // 解析網址參數（同時相容直接參數與尚未展開的 liff.state）
+    // =========================================================================
+    // 網址參數與本機快取工具
+    // =========================================================================
     function parseQueryParams() {
       let params = new URLSearchParams(window.location.search);
       if (!params.get('groupId') && params.get('liff.state')) {
@@ -691,6 +887,25 @@
       try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
     }
 
+    function loadRecentFriends() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_FRIENDS_KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter((s) => typeof s === 'string' && s.trim()) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function rememberFriendName(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      try {
+        const list = loadRecentFriends().filter((x) => x !== clean);
+        list.unshift(clean);
+        localStorage.setItem(RECENT_FRIENDS_KEY, JSON.stringify(list.slice(0, 8)));
+      } catch (e) {}
+    }
+
     async function ensureLiffInit() {
       if (state.liffInitialized) return;
       await liff.init({ liffId: LIFF_ID });
@@ -698,7 +913,7 @@
     }
 
     // =========================================================================
-    // 初始化流程：180 天本機憑證快速通道 + 標準 LINE 驗證備援
+    // 初始化流程（180 天本機憑證快速通道 + 標準 LINE 驗證備援）
     // =========================================================================
     async function bootstrap() {
       try {
@@ -734,7 +949,6 @@
             applyInitResponse(fastRes);
             return;
           }
-
           if (fastRes.needReauth) {
             clearSavedSessionToken();
           } else {
@@ -793,25 +1007,22 @@
     }
 
     function applyInitResponse(res) {
-      if (res.sessionToken) {
-        saveSessionToken(res.sessionToken, res.sessionExp);
-      }
+      if (res.sessionToken) saveSessionToken(res.sessionToken, res.sessionExp);
       state.session = res.session;
       state.user = res.user;
       state.myGames = new Set(res.myGames || []);
-      state.friends = (res.myFriends || []).map((f) => ({
-        name: f.name,
-        games: new Set(f.games || [])
-      }));
+      state.friends = (res.myFriends || []).map((f) => {
+        rememberFriendName(f.name);
+        return { name: f.name, games: new Set(f.games || []) };
+      });
       state.roster = res.roster || {};
+      state.adminMembers = Array.isArray(res.adminMembers) ? res.adminMembers : [];
 
       renderAll();
+      updateStatusBar('idle');
       showView('view-main');
     }
 
-    // =========================================================================
-    // 呼叫 GAS API（使用 text/plain 避開 GAS CORS Preflight 限制）
-    // =========================================================================
     async function callGasApi(payload) {
       const resp = await fetch(GAS_API_URL, {
         method: 'POST',
@@ -824,6 +1035,19 @@
       } catch (e) {
         throw new Error('伺服器回應格式異常，請確認 GAS 部署網址與權限設為「所有人」。');
       }
+    }
+
+    // =========================================================================
+    // 未綁定防呆守衛
+    // =========================================================================
+    function guardBound() {
+      if (state.user && state.user.isBound) return true;
+      showToast('🔒 請先在上方填寫姓名完成綁定，才能報名！');
+      const userCard = document.getElementById('user-card');
+      if (userCard) userCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const nameInput = document.getElementById('bind-name');
+      if (nameInput) setTimeout(() => nameInput.focus(), 220);
+      return false;
     }
 
     // =========================================================================
@@ -842,7 +1066,13 @@
 
       document.getElementById('user-display').textContent = `👤 ${u.displayName || '未綁定隊員'}`;
       const bindTag = document.getElementById('user-bind-tag');
+      const adminTag = document.getElementById('user-admin-tag');
       const bindBox = document.getElementById('bind-box');
+      const adminSec = document.getElementById('admin-section');
+
+      adminTag.classList.toggle('hidden', !u.isAdmin);
+      adminSec.classList.toggle('hidden', !u.isAdmin);
+
       if (u.isBound) {
         bindTag.textContent = '已綁定';
         bindTag.classList.remove('unbound');
@@ -853,54 +1083,88 @@
         bindBox.classList.remove('hidden');
       }
 
-      if (s.gameTimes.length <= 1) {
-        document.getElementById('quick-actions').classList.add('hidden');
-      } else {
-        document.getElementById('quick-actions').classList.remove('hidden');
-      }
-
-      renderMyGames();
+      renderMySection();
       renderFriends();
+      if (u.isAdmin) renderAdminMembers();
       renderRosterPreview();
       syncRosterVisibility(false);
-      updateSummaryLine();
     }
 
-    function renderMyGames() {
-      const container = document.getElementById('my-game-list');
-      const minP = state.session.minPlayers || 10;
-      container.innerHTML = '';
+    function renderMySection() {
+      const times = state.session.gameTimes;
+      const allKeys = times.map((_, idx) => `G${idx + 1}`);
+      const isAllJoined = allKeys.length > 0 && allKeys.every((k) => state.myGames.has(k));
+      const isBound = Boolean(state.user && state.user.isBound);
 
-      state.session.gameTimes.forEach((timeStr, idx) => {
+      // 頂部主按鈕 / 狀態橫幅
+      const heroSlot = document.getElementById('hero-action-slot');
+      if (!isBound) {
+        heroSlot.innerHTML = `<button type="button" class="hero-btn locked" onclick="guardBound()">🔒 請先完成上方綁定再報名</button>`;
+      } else if (isAllJoined) {
+        const label = times.length > 1 ? '✅ 你已報名全場' : '✅ 你已報名本場';
+        heroSlot.innerHTML = `
+          <div class="joined-banner">
+            <span class="joined-text">${label}</span>
+            <button type="button" class="btn-cancel-all" onclick="clearAllMyGames()">全部取消</button>
+          </div>
+        `;
+      } else {
+        const btnText = state.isSupport
+          ? (times.length > 1 ? '🆘 一鍵支援全場（+1）' : '🆘 一鍵支援本場（+1）')
+          : (times.length > 1 ? '⚾ 一鍵報名全場（+1）' : '⚾ 一鍵報名本場（+1）');
+        heroSlot.innerHTML = `<button type="button" class="hero-btn" onclick="selectAllMyGames()">${btnText}</button>`;
+      }
+
+      // 單場並列按鈕
+      const grid = document.getElementById('my-game-grid');
+      grid.classList.toggle('single-col', times.length === 1);
+      grid.innerHTML = '';
+      const minP = state.session.minPlayers || 10;
+
+      times.forEach((timeStr, idx) => {
         const gKey = `G${idx + 1}`;
         const isSelected = state.myGames.has(gKey);
         const list = state.roster[gKey] || [];
         const diff = minP - list.length;
-
-        const item = document.createElement('div');
-        item.className = `game-item${isSelected ? ' selected' : ''}`;
-        item.onclick = () => {
-          if (state.myGames.has(gKey)) state.myGames.delete(gKey);
-          else state.myGames.add(gKey);
-          renderMyGames();
-          updateSummaryLine();
-        };
-
         const countClass = diff > 0 ? 'short' : 'ok';
         const countLabel = diff > 0 ? `${list.length}/${minP}人 (缺${diff})` : `${list.length}人 ✅達標`;
 
-        item.innerHTML = `
-          <div class="game-left">
-            <div class="check-circle">${isSelected ? '✓' : ''}</div>
-            <div class="game-label">${gKey}　${escapeHtml(timeStr)}</div>
+        const tile = document.createElement('div');
+        tile.className = `game-tile${isSelected ? ' selected' : ''}`;
+        tile.onclick = () => toggleMyGame(gKey);
+        tile.innerHTML = `
+          <div class="game-tile-top">
+            <span class="game-tile-title">${gKey}　${escapeHtml(timeStr)}</span>
+            <span class="check-circle">${isSelected ? '✓' : ''}</span>
           </div>
           <span class="game-count ${countClass}">${countLabel}</span>
         `;
-        container.appendChild(item);
+        grid.appendChild(tile);
       });
     }
 
     function renderFriends() {
+      // 常用代友快選膠囊
+      const recentBox = document.getElementById('recent-friends-box');
+      const existingSet = new Set(state.friends.map((f) => f.name));
+      const suggestions = loadRecentFriends().filter((name) => !existingSet.has(name));
+
+      if (suggestions.length > 0) {
+        recentBox.classList.remove('hidden');
+        recentBox.innerHTML = '<span class="recent-label">常報：</span>';
+        suggestions.forEach((name) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'recent-chip';
+          chip.textContent = `＋ ${name}`;
+          chip.onclick = () => addFriendByName(name);
+          recentBox.appendChild(chip);
+        });
+      } else {
+        recentBox.classList.add('hidden');
+      }
+
+      // 已加入代友清單
       const container = document.getElementById('friend-list');
       container.innerHTML = '';
 
@@ -922,9 +1186,10 @@
         delBtn.className = 'btn-remove';
         delBtn.textContent = '✕ 移除';
         delBtn.onclick = () => {
+          if (!guardBound()) return;
           state.friends.splice(fIdx, 1);
           renderFriends();
-          updateSummaryLine();
+          scheduleMySync();
         };
         top.appendChild(delBtn);
 
@@ -939,10 +1204,14 @@
           pill.className = `pill${active ? ' selected' : ''}`;
           pill.textContent = `${gKey} (${timeStr})`;
           pill.onclick = () => {
+            if (!guardBound()) return;
             if (friend.games.has(gKey)) friend.games.delete(gKey);
             else friend.games.add(gKey);
+            if (friend.games.size === 0) {
+              state.friends.splice(fIdx, 1);
+            }
             renderFriends();
-            updateSummaryLine();
+            scheduleMySync();
           };
           pills.appendChild(pill);
         });
@@ -950,6 +1219,87 @@
         card.appendChild(top);
         card.appendChild(pills);
         container.appendChild(card);
+      });
+    }
+
+    function setAdminFilter(mode) {
+      state.adminFilter = mode;
+      document.querySelectorAll('.filter-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === mode);
+      });
+      renderAdminMembers();
+    }
+
+    function renderAdminMembers() {
+      const container = document.getElementById('admin-member-list');
+      container.innerHTML = '';
+
+      const kw = (document.getElementById('admin-search-input').value || '').trim().toLowerCase();
+      const filtered = state.adminMembers.filter((m) => {
+        const hasGames = Array.isArray(m.games) && m.games.length > 0;
+        if (state.adminFilter === 'joined' && !hasGames) return false;
+        if (state.adminFilter === 'unjoined' && hasGames) return false;
+        if (!kw) return true;
+        return (
+          String(m.displayName || '').toLowerCase().includes(kw) ||
+          String(m.realName || '').toLowerCase().includes(kw) ||
+          String(m.jerseyNum || '').toLowerCase().includes(kw)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-hint">找不到符合條件的已綁定隊友</div>';
+        return;
+      }
+
+      const times = state.session.gameTimes;
+      const allKeys = times.map((_, i) => `G${i + 1}`);
+
+      filtered.forEach((m) => {
+        const currentSet = new Set(m.games || []);
+        const isAll = allKeys.length > 0 && allKeys.every((k) => currentSet.has(k));
+        const isBusy = state.adminBusyIds.has(m.userId);
+
+        const row = document.createElement('div');
+        row.className = `admin-row${currentSet.size > 0 ? ' has-games' : ''}`;
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'admin-member-name';
+        nameEl.textContent = `${currentSet.size > 0 ? '🟢 ' : '⚪ '}${m.displayName}`;
+
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'admin-btn-group';
+
+        if (times.length > 1) {
+          const allBtn = document.createElement('button');
+          allBtn.type = 'button';
+          allBtn.className = `mini-btn${isAll ? ' all-active' : ''}`;
+          allBtn.textContent = '全';
+          allBtn.disabled = isBusy;
+          allBtn.onclick = () => adminUpdateMemberGames(m.userId, isAll ? [] : allKeys.slice());
+          btnGroup.appendChild(allBtn);
+        }
+
+        times.forEach((_, idx) => {
+          const gKey = `G${idx + 1}`;
+          const active = currentSet.has(gKey);
+          const gBtn = document.createElement('button');
+          gBtn.type = 'button';
+          gBtn.className = `mini-btn${active ? ' active' : ''}`;
+          gBtn.textContent = times.length === 1 ? (active ? '已報' : '+1') : gKey;
+          gBtn.disabled = isBusy;
+          gBtn.onclick = () => {
+            const next = new Set(currentSet);
+            if (next.has(gKey)) next.delete(gKey);
+            else next.add(gKey);
+            adminUpdateMemberGames(m.userId, getSortedGames(next));
+          };
+          btnGroup.appendChild(gBtn);
+        });
+
+        row.appendChild(nameEl);
+        row.appendChild(btnGroup);
+        container.appendChild(row);
       });
     }
 
@@ -993,9 +1343,7 @@
       if (shouldScroll && state.isRosterOpen) {
         setTimeout(() => {
           const section = document.getElementById('roster-section');
-          if (section) {
-            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 60);
       }
     }
@@ -1010,51 +1358,150 @@
       syncRosterVisibility(true);
     }
 
-    function updateSummaryLine() {
+    // =========================================================================
+    // 底部狀態燈條（模式 A：即時同步回饋）
+    // =========================================================================
+    function updateStatusBar(mode, customMsg) {
+      state.syncStatus = mode;
+      const inner = document.getElementById('status-inner');
+      const spinner = document.getElementById('status-spinner');
+      const textEl = document.getElementById('status-text');
+      const btn = document.getElementById('status-action-btn');
+
+      inner.className = 'status-inner';
+      btn.className = 'btn-status-action';
+
+      if (state.user && !state.user.isBound) {
+        inner.classList.add('unbound');
+        spinner.classList.add('hidden');
+        textEl.textContent = '🔒 尚未綁定姓名，請先完成上方綁定';
+        btn.textContent = '去綁定';
+        return;
+      }
+
       const mySorted = getSortedGames(state.myGames);
-      const myText = mySorted.length > 0 ? `本人：${mySorted.join(', ')}` : '本人：不參加';
-      const activeFriends = state.friends.filter((f) => f.games.size > 0);
-      const friendText = activeFriends.length > 0 ? `｜代友：${activeFriends.length} 位` : '';
-      document.getElementById('submit-summary').textContent = `${myText}${friendText}`;
+      const myDesc = mySorted.length > 0 ? mySorted.join(',') : '未報名';
+      const activeFriends = state.friends.filter((f) => f.games.size > 0).length;
+      const friendDesc = activeFriends > 0 ? ` ＋${activeFriends}友` : '';
+
+      if (mode === 'saving') {
+        inner.classList.add('saving');
+        spinner.classList.remove('hidden');
+        textEl.textContent = customMsg || '儲存中，請稍候再關閉視窗...';
+        btn.textContent = '同步中';
+      } else if (mode === 'saved') {
+        inner.classList.add('saved');
+        spinner.classList.add('hidden');
+        textEl.textContent = customMsg || `✅ 已同步（本人：${myDesc}${friendDesc}）`;
+        btn.textContent = '完成關閉';
+      } else if (mode === 'error') {
+        inner.classList.add('error');
+        spinner.classList.add('hidden');
+        textEl.textContent = customMsg || '⚠️ 同步失敗，請點擊重試';
+        btn.textContent = '重試';
+        btn.classList.add('retry');
+      } else {
+        spinner.classList.add('hidden');
+        textEl.textContent = `目前：${myDesc}${friendDesc}（點選即時存檔）`;
+        btn.textContent = '關閉視窗';
+      }
+    }
+
+    function handleStatusAction() {
+      if (state.user && !state.user.isBound) {
+        guardBound();
+        return;
+      }
+      if (state.syncStatus === 'error') {
+        flushMySync();
+        return;
+      }
+      if (state.syncStatus === 'saving') {
+        showToast('⏳ 正在儲存中，請等 1 秒完成再關閉！');
+        return;
+      }
+      closeLiffWindow();
     }
 
     // =========================================================================
-    // 互動操作
+    // 本人與代友即時互動（樂觀更新 ＋ Debounce 合併送出）
     // =========================================================================
+    function optimisticUpdateMyRoster(prevGames, nextGames) {
+      if (!state.user || !state.user.displayName) return;
+      const myLabel = state.isSupport ? `${state.user.displayName}(支)` : state.user.displayName;
+      state.session.gameTimes.forEach((_, idx) => {
+        const gKey = `G${idx + 1}`;
+        const list = state.roster[gKey] || [];
+        const had = prevGames.has(gKey);
+        const has = nextGames.has(gKey);
+        if (!had && has && !list.includes(myLabel) && !list.includes(state.user.displayName)) {
+          list.push(myLabel);
+        } else if (had && !has) {
+          state.roster[gKey] = list.filter((n) => n !== myLabel && n !== state.user.displayName);
+        }
+      });
+    }
+
+    function toggleMyGame(gKey) {
+      if (!guardBound()) return;
+      const prev = new Set(state.myGames);
+      if (state.myGames.has(gKey)) state.myGames.delete(gKey);
+      else state.myGames.add(gKey);
+      optimisticUpdateMyRoster(prev, state.myGames);
+      renderMySection();
+      renderRosterPreview();
+      scheduleMySync();
+    }
+
     function selectAllMyGames() {
+      if (!guardBound()) return;
+      const prev = new Set(state.myGames);
       state.session.gameTimes.forEach((_, idx) => state.myGames.add(`G${idx + 1}`));
-      renderMyGames();
-      updateSummaryLine();
+      optimisticUpdateMyRoster(prev, state.myGames);
+      renderMySection();
+      renderRosterPreview();
+      scheduleMySync();
     }
 
     function clearAllMyGames() {
+      if (!guardBound()) return;
+      const prev = new Set(state.myGames);
       state.myGames.clear();
-      renderMyGames();
-      updateSummaryLine();
+      optimisticUpdateMyRoster(prev, state.myGames);
+      renderMySection();
+      renderRosterPreview();
+      scheduleMySync();
     }
 
     function addFriend() {
       const input = document.getElementById('friend-name-input');
-      const raw = input.value.trim();
+      const ok = addFriendByName(input.value);
+      if (ok) input.value = '';
+    }
+
+    function addFriendByName(rawVal) {
+      if (!guardBound()) return false;
+      const raw = String(rawVal || '').trim();
       if (!raw) {
         showToast('請輸入朋友名字');
-        return;
+        return false;
       }
       if (/\s/.test(raw) || /[？?！!，,。.|]/.test(raw)) {
         showToast('名字請勿包含空白或標點符號');
-        return;
+        return false;
       }
       if (state.friends.some((f) => f.name === raw)) {
         showToast('此朋友已在清單中');
-        return;
+        return false;
       }
 
       const defaultGames = new Set();
       state.session.gameTimes.forEach((_, idx) => defaultGames.add(`G${idx + 1}`));
       state.friends.push({ name: raw, games: defaultGames });
-      input.value = '';
+      rememberFriendName(raw);
       renderFriends();
-      updateSummaryLine();
+      scheduleMySync();
+      return true;
     }
 
     document.getElementById('friend-name-input').addEventListener('keydown', (e) => {
@@ -1064,6 +1511,131 @@
       }
     });
 
+    function scheduleMySync() {
+      updateStatusBar('saving', '儲存中，請稍候...');
+      clearTimeout(state.syncTimer);
+      state.syncTimer = setTimeout(() => {
+        flushMySync();
+      }, SYNC_DEBOUNCE_MS);
+    }
+
+    async function flushMySync() {
+      if (state.isSyncing) {
+        state.hasQueuedSync = true;
+        return;
+      }
+      state.isSyncing = true;
+      state.hasQueuedSync = false;
+      updateStatusBar('saving', '正在同步至球隊試算表...');
+
+      try {
+        const payload = {
+          liffAction: 'submit',
+          sessionToken: state.sessionToken,
+          accessToken: state.accessToken,
+          groupId: state.groupId,
+          matchDate: state.matchDate,
+          isSupport: state.isSupport,
+          selectedGames: getSortedGames(state.myGames),
+          friends: state.friends
+            .filter((f) => f.games.size > 0)
+            .map((f) => ({ name: f.name, games: getSortedGames(f.games) }))
+        };
+
+        const res = await callGasApi(payload);
+        if (res.needReauth) {
+          clearSavedSessionToken();
+          showToast('驗證憑證已過期，正在重新驗證...');
+          showView('view-loading');
+          bootstrap();
+          return;
+        }
+        if (!res.ok) {
+          updateStatusBar('error', res.error || '同步失敗，請點擊重試');
+          showToast(res.error || '同步失敗');
+          return;
+        }
+
+        if (res.sessionToken) saveSessionToken(res.sessionToken, res.sessionExp);
+        if (res.roster) state.roster = res.roster;
+        if (Array.isArray(res.adminMembers)) state.adminMembers = res.adminMembers;
+
+        renderMySection();
+        if (state.user && state.user.isAdmin) renderAdminMembers();
+        renderRosterPreview();
+        updateStatusBar('saved');
+      } catch (err) {
+        console.error(err);
+        updateStatusBar('error', '網路連線異常，請點擊重試');
+      } finally {
+        state.isSyncing = false;
+        if (state.hasQueuedSync) {
+          flushMySync();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 管理員幫已綁定隊友代報／代取消
+    // =========================================================================
+    async function adminUpdateMemberGames(targetUserId, desiredGames) {
+      if (!state.user || !state.user.isAdmin) return;
+      state.adminBusyIds.add(targetUserId);
+      renderAdminMembers();
+      updateStatusBar('saving', '正在更新隊友報名狀態...');
+
+      try {
+        const res = await callGasApi({
+          liffAction: 'adminSetGames',
+          sessionToken: state.sessionToken,
+          accessToken: state.accessToken,
+          groupId: state.groupId,
+          matchDate: state.matchDate,
+          isSupport: state.isSupport,
+          targetUserId: targetUserId,
+          selectedGames: desiredGames
+        });
+
+        if (res.needReauth) {
+          clearSavedSessionToken();
+          showView('view-loading');
+          bootstrap();
+          return;
+        }
+        if (!res.ok) {
+          showToast(res.error || '代報更新失敗');
+          updateStatusBar('error', res.error || '代報更新失敗');
+          return;
+        }
+
+        if (res.sessionToken) saveSessionToken(res.sessionToken, res.sessionExp);
+        if (res.roster) state.roster = res.roster;
+
+        const targetMember = state.adminMembers.find((m) => m.userId === targetUserId);
+        if (targetMember) targetMember.games = desiredGames.slice();
+
+        // 若管理員剛好改的是自己的場次，一併同步上方本人區
+        if (res.updatedSelf) {
+          state.myGames = new Set(desiredGames);
+          renderMySection();
+        } else {
+          renderMySection();
+        }
+        renderRosterPreview();
+        updateStatusBar('saved', `✅ ${res.message || '已更新隊友報名狀態'}`);
+      } catch (err) {
+        console.error(err);
+        showToast('代報連線失敗，請稍後再試');
+        updateStatusBar('error', '代報連線失敗');
+      } finally {
+        state.adminBusyIds.delete(targetUserId);
+        renderAdminMembers();
+      }
+    }
+
+    // =========================================================================
+    // 未綁定隊員於視窗內即時綁定
+    // =========================================================================
     async function handleBind() {
       const nameVal = document.getElementById('bind-name').value.trim();
       const jerseyVal = document.getElementById('bind-jersey').value.trim().replace('#', '');
@@ -1100,69 +1672,13 @@
         state.user.displayName = res.displayName || (jerseyVal ? `#${jerseyVal} ${nameVal}` : nameVal);
         state.user.isBound = true;
         renderAll();
-        showToast('✅ 綁定成功！');
+        updateStatusBar('saved', '✅ 綁定成功！現在可直接點選報名');
+        showToast('✅ 綁定成功！現在可直接點選報名');
       } catch (err) {
         showToast('綁定連線失敗，請稍後再試');
       } finally {
         btn.disabled = false;
         btn.textContent = '綁定';
-      }
-    }
-
-    async function handleSubmit() {
-      const btn = document.getElementById('btn-submit');
-      btn.disabled = true;
-      btn.innerHTML = '<div class="btn-spinner"></div><span>正在儲存報名資料...</span>';
-
-      try {
-        const payload = {
-          liffAction: 'submit',
-          sessionToken: state.sessionToken,
-          accessToken: state.accessToken,
-          groupId: state.groupId,
-          matchDate: state.matchDate,
-          isSupport: state.isSupport,
-          selectedGames: getSortedGames(state.myGames),
-          friends: state.friends
-            .filter((f) => f.games.size > 0)
-            .map((f) => ({ name: f.name, games: getSortedGames(f.games) }))
-        };
-
-        const res = await callGasApi(payload);
-        if (res.needReauth) {
-          clearSavedSessionToken();
-          showToast('驗證憑證已過期，正在重新驗證...');
-          showView('view-loading');
-          bootstrap();
-          return;
-        }
-        if (!res.ok) {
-          showToast(res.error || '送出失敗，請重試');
-          btn.disabled = false;
-          btn.innerHTML = '<span id="btn-submit-text">確認送出報名</span>';
-          return;
-        }
-
-        if (res.sessionToken) saveSessionToken(res.sessionToken, res.sessionExp);
-
-        const countsLines = state.session.gameTimes.map((_, idx) => {
-          const gKey = `G${idx + 1}`;
-          const cnt = (res.counts && res.counts[gKey] !== undefined) ? res.counts[gKey] : '--';
-          return `🔹 ${gKey}：目前 ${cnt} 人`;
-        }).join('\n');
-
-        document.getElementById('success-detail').textContent =
-          `${res.message || '已同步至球隊試算表'}\n\n${countsLines}`;
-        showView('view-success');
-
-        setTimeout(() => {
-          closeLiffWindow();
-        }, 1600);
-      } catch (err) {
-        console.error(err);
-        showToast('送出失敗：網路連線異常');
-        btn.disabled = false;
-        btn.innerHTML = '<span id="btn-submit-text">確認送出報名</span>';
       }
     }
 
@@ -1174,7 +1690,7 @@
     }
 
     function showView(id) {
-      ['view-loading', 'view-error', 'view-success', 'view-main'].forEach((v) => {
+      ['view-loading', 'view-error', 'view-main'].forEach((v) => {
         document.getElementById(v).classList.toggle('hidden', v !== id);
       });
     }
